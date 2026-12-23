@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="sd" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d6b4f">
+<title>ننڍڙا شاگرد</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;background:#fff8e8;color:#222}
+header{display:flex;gap:10px;align-items:center;padding:12px;background:#1d6b4f;color:#fff;position:sticky;top:0}
+h1{font-size:20px;margin:0;flex:1}
+button{font:inherit;border:0;border-radius:16px;cursor:pointer;color:#222}
+#back{background:#fff;padding:6px 14px}
+main{padding:12px;max-width:600px;margin:auto}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}
+.tile{background:#fff;box-shadow:0 3px 0 #d9c79a;min-height:72px;font-size:30px;font-weight:700}
+.tile:active{transform:scale(.94);background:#ffe58a}
+.tile small{display:block;font-size:12px;font-weight:400}
+.has{background:#d8f3dc}
+.big{grid-column:span 2;min-height:110px;font-size:22px}
+.wide{width:100%;padding:14px;margin-bottom:10px;background:#fff;font-size:18px;box-shadow:0 3px 0 #d9c79a}
+.ltr{direction:ltr}
+p{line-height:1.9}
+#q{font-size:44px;text-align:center;direction:ltr;margin:20px}
+a{color:#1d6b4f;font-weight:700}
+</style></head><body>
+<header><button id="back" hidden>واپس</button><h1 id="t">ننڍڙا شاگرد</h1></header>
+<main id="m"></main>
+<input type="file" id="f" accept="audio/*" capture hidden>
+<script>
+const $=s=>document.querySelector(s),m=$('#m');
+const SD='ا ب ٻ ڀ ت ٿ ٽ ٺ ث پ ج ڄ جھ ڃ چ ڇ ح خ د ڌ ڏ ڊ ڍ ذ ر ڙ ز س ش ص ض ط ظ ع غ ف ڦ ق ڪ ک گ ڳ گھ ڱ ل م ن ڻ و ھ ء ي'.split(' ');
+const WORDS='Apple Ball Cat Dog Egg Fish Goat Hat Ice Jug Kite Lion Mango Nest Orange Parrot Queen Rose Sun Tree Umbrella Van Watch Xylophone Yak Zebra'.split(' ');
+const PICS='🍎 ⚽ 🐱 🐶 🥚 🐟 🐐 🎩 🧊 🏺 🪁 🦁 🥭 🪺 🍊 🦜 👸 🌹 ☀️ 🌳 ☂️ 🚐 ⌚ 🎼 🐂 🦓'.split(' ');
+const mem={};let db=null,edit=false,pick=null;
+try{const r=indexedDB.open('sounds',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');
+r.onsuccess=()=>{db=r.result;const c=db.transaction('s').objectStore('s').openCursor();
+c.onsuccess=()=>{const x=c.result;if(x){mem[x.key]=x.value;x.continue()}}}}catch(e){}
+function say(text){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.8;speechSynthesis.speak(u)}
+function el(tag,cls,html,fn){const e=document.createElement(tag);e.className=cls;e.innerHTML=html;if(fn)e.onclick=fn;return e}
+function page(title,home){$('#t').textContent=title;$('#back').hidden=!!home;m.innerHTML='';scrollTo(0,0)}
+function home(){page('ننڍڙا شاگرد',true);const g=el('div','grid','');
+[['🔤<br>سنڌي الف ب',sindhi],['🅰️<br>ABC',abc],['🔢<br>1 کان 100',nums],['📚<br>ڪلاس ۽ ڪتاب',classes]].forEach(([h,f])=>g.append(el('button','tile big',h,f)));m.append(g)}
+function sindhi(){page('سنڌي الف ب');
+m.append(el('button','wide',edit?'✅ آواز ڀرڻ بند ڪريو':'🎙️ استاد: اکرن جو آواز ڀريو',()=>{edit=!edit;sindhi()}));
+m.append(el('p','',edit?'اکر دٻايو ۽ ان جو آواز رڪارڊ ڪريو يا آڊيو فائل چونڊيو.':'اکر دٻايو. سائي اکر ۾ آواز موجود آهي.'));
+const g=el('div','grid','');SD.forEach(l=>g.append(el('button','tile'+(mem[l]?' has':''),l,()=>{
+if(edit){pick=l;$('#f').value='';$('#f').click()}else if(mem[l]){new Audio(URL.createObjectURL(mem[l])).play()}else alert('هن اکر جو آواز اڃا ڀريل ناهي: '+l)})));m.append(g)}
+$('#f').onchange=e=>{const b=e.target.files[0];if(!b||!pick)return;mem[pick]=b;try{db.transaction('s','readwrite').objectStore('s').put(b,pick)}catch(x){}sindhi()};
+function abc(){page('ABC');const g=el('div','grid ltr','');WORDS.forEach((w,i)=>{const L=String.fromCharCode(65+i);
+g.append(el('button','tile',`${L}${L.toLowerCase()}<small>${PICS[i]} ${w}</small>`,()=>say(`${L}. ${L} for ${w}`)))});m.append(g)}
+function nums(){page('انگ 1 کان 100');const g=el('div','grid ltr','');for(let i=1;i<=100;i++)g.append(el('button','tile',i,()=>say(String(i))));m.append(g)}
+const C=['ڪچي','پهريون','ٻيو','ٽيون','چوٿون','پنجون'];
+function classes(){page('ڪلاس ۽ ڪتاب');C.forEach((n,i)=>m.append(el('button','wide','ڪلاس '+n,()=>room(i))))}
+function room(i){page('ڪلاس '+C[i]);
+m.append(el('button','wide','✏️ حساب جي مشق',()=>quiz(i)));
+m.append(el('p','','📚 درسي ڪتاب سنڌ ٽيڪسٽ بڪ بورڊ، ڄامشورو جا آهن. سرڪاري ويب سائيٽ تان پنهنجي ڪلاس جا ڪتاب ڊائون لوڊ ڪريو:<br><a href="https://stbb.edu.pk" target="_blank" rel="noopener">stbb.edu.pk</a>'))}
+const R=n=>1+Math.floor(Math.random()*n);
+function quiz(c){page('حساب: ڪلاس '+C[c]);let a,b,s,ans;
+if(c==0){a=R(9);s='⭐'.repeat(a);ans=a}
+else if(c<=2){const max=c==1?10:50;a=R(max);b=R(max);if(c==2&&Math.random()<.5){if(b>a)[a,b]=[b,a];s=`${a} − ${b}`;ans=a-b}else{s=`${a} + ${b}`;ans=a+b}}
+else if(c<=4){a=R(c==3?5:12);b=R(10);s=`${a} × ${b}`;ans=a*b}
+else{b=R(11)+1;ans=R(12);s=`${b*ans} ÷ ${b}`}
+const o=new Set([ans]);while(o.size<4){const v=ans+R(9)-5;if(v>=0)o.add(v)}
+const q=el('div','',s);q.id='q';const msg=el('p','',c==0?'ڳڻيو: گهڻا تارا آهن؟':'صحيح جواب چونڊيو');const g=el('div','grid ltr','');
+[...o].sort(()=>Math.random()-.5).forEach(v=>g.append(el('button','tile',v,()=>{if(v===ans){msg.textContent='🎉 شاباس!';say('Very good');setTimeout(()=>{if(q.isConnected)quiz(c)},1200)}else{msg.textContent='ٻيهر ڪوشش ڪريو';say('Try again')}})));
+m.append(q,msg,g)}
+$('#back').onclick=home;home();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
